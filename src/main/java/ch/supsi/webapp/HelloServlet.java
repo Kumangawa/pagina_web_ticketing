@@ -63,10 +63,11 @@ public class HelloServlet extends HttpServlet {
                 }
             } else if (contentType.startsWith("application/x-www-form-urlencoded")) {
                 // Se la richiesta è in formato query string nel corpo, analizzala come tale
-                Map<String, String[]> parameters = req.getParameterMap();
-                String title = parameters.get("title")[0];
-                String description = parameters.get("description")[0];
-                String author = parameters.get("author")[0];
+                String [] content = requestBody.toString().split("&");
+                String title = content[0];
+                String description = content[1];
+                String author = content[2];
+
 
                 Ticket newTicket = new Ticket(title, description, author);
                 tickets.add(newTicket);
