@@ -1,4 +1,4 @@
-package ch.supsi.webapp;
+package ch.supsi.webapp.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
