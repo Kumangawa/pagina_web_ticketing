@@ -1,4 +1,4 @@
-package ch.supsi.webapp.model;
+package ch.supsi.webapp.tickets.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

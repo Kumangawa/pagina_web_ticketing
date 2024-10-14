@@ -1,8 +1,8 @@
-package ch.supsi.webapp.controller;
+package ch.supsi.webapp.tickets.controller;
 
 
-import ch.supsi.webapp.model.Success;
-import ch.supsi.webapp.model.Ticket;
+import ch.supsi.webapp.tickets.model.Success;
+import ch.supsi.webapp.tickets.model.Ticket;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
