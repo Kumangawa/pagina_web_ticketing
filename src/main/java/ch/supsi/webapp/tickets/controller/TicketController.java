@@ -3,71 +3,51 @@ package ch.supsi.webapp.tickets.controller;
 
 import ch.supsi.webapp.tickets.model.Success;
 import ch.supsi.webapp.tickets.model.Ticket;
+import ch.supsi.webapp.tickets.service.TicketService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
+
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @RestController
+@RequestMapping("/tickets")
 public class TicketController {
-    private List<Ticket> tickets = new ArrayList<>();
 
-    private Ticket findOne(String id){
-        Optional<Ticket> ticket = tickets.stream().filter(t -> t.getId().equals(id)).findFirst();
-        return ticket.orElse(null);
+    @Autowired
+    private TicketService ticketService;
+
+    @GetMapping("")
+    public List<Ticket> list(){
+        return ticketService.findAll();
     }
 
-    @RequestMapping(value="/tickets", method= RequestMethod.GET)
-    public List<Ticket> get() {
-        return tickets;
+    @GetMapping(value="/{id}")
+    public ResponseEntity<Ticket> get(@PathVariable int id){
+        Optional<Ticket> post = ticketService.getOne(id);
+        return post.isPresent() ? new ResponseEntity<>(post.get(), HttpStatus.OK) : new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
-    @RequestMapping(value="/tickets/{id}", method= RequestMethod.GET)
-    public ResponseEntity<Ticket> getSingle(@PathVariable String id) {
-        Ticket ticket = findOne(id);
-        if (ticket != null){
-            return new ResponseEntity<Ticket>(ticket, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<Ticket>((Ticket) null, HttpStatus.NOT_FOUND);
-        }
-    }
-
-    @RequestMapping(value="/tickets", method = RequestMethod.POST)
+    @PostMapping(value="")
     public ResponseEntity<Ticket> post(@RequestBody Ticket ticket){
-        ticket.setId(UUID.randomUUID().toString());
-        tickets.add(ticket);
-        return new ResponseEntity<Ticket>(ticket, HttpStatus.valueOf(201));
+        return new ResponseEntity<>(ticketService.create(ticket), HttpStatus.CREATED);
     }
 
-    @RequestMapping(value="/tickets/{id}", method= RequestMethod.DELETE)
-    public ResponseEntity<Success> delete(@PathVariable String id)  {
-        Success success = new Success();
-        Ticket ticket = findOne(id);
-        if (ticket != null){
-            tickets.remove(ticket);
-            success.setSuccess("true");
-            return new ResponseEntity<Success>(success, HttpStatus.OK);
-        } else {
-            success.setSuccess("false");
-            return new ResponseEntity<Success>(success, HttpStatus.NOT_FOUND);
-        }
+    @PutMapping(value="/{id}")
+    public ResponseEntity<Ticket> put(@PathVariable int id, @RequestBody Ticket ticket){
+        return ticketService.update(id, ticket) != null ? new ResponseEntity<>(ticket, HttpStatus.OK) : new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
-    @RequestMapping(value="/tickets/{id}", method = RequestMethod.PUT)
-    public ResponseEntity<Ticket> put(@PathVariable String id, @RequestBody Ticket ticket){
-        Ticket ticketTmp = findOne(id);
-        if (ticketTmp != null){
-            ticket.setId(ticketTmp.getId());
-            tickets.remove(ticketTmp);
-            tickets.add(ticket);
-            return new ResponseEntity<Ticket>(ticket, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<Ticket>((Ticket) null, HttpStatus.NOT_FOUND);
-        }
+    @DeleteMapping(value="/{id}")
+    public ResponseEntity<Success> delete(@PathVariable int id){
+        boolean removed = ticketService.delete(id);
+        if(!removed) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(Success.builder().success(true).build(), HttpStatus.OK);
     }
 
 }
+
+

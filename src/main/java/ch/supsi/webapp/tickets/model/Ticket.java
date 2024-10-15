@@ -1,14 +1,33 @@
 package ch.supsi.webapp.tickets.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
 
-@Data @AllArgsConstructor @NoArgsConstructor
+import java.util.Date;
 
+@Getter
+@Setter
+@AllArgsConstructor @NoArgsConstructor @EqualsAndHashCode(of = {"id"}) @ToString
+@Entity
 public class Ticket {
-    private String id;
+
+    @Id
+    private int id;
+
     private String title;
+
+    @Column(columnDefinition ="TEXT")
     private String description;
+
     private String author;
+
+    private Status status;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "username", referencedColumnName = "username")
+    private User user;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private final Date creationDate = new Date();
 }
+
