@@ -27,8 +27,9 @@ public class TicketController {
 
     @GetMapping(value="/{id}")
     public ResponseEntity<Ticket> get(@PathVariable int id){
-        Optional<Ticket> post = ticketService.getOne(id);
-        return post.isPresent() ? new ResponseEntity<>(post.get(), HttpStatus.OK) : new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        if (!ticketService.exists(id)) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        Ticket ticket = ticketService.getOne(id);
+        return ticket != null ? new ResponseEntity<>(ticket, HttpStatus.OK) : new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @PostMapping(value="")
@@ -38,15 +39,21 @@ public class TicketController {
 
     @PutMapping(value="/{id}")
     public ResponseEntity<Ticket> put(@PathVariable int id, @RequestBody Ticket ticket){
-        return ticketService.update(id, ticket) != null ? new ResponseEntity<>(ticket, HttpStatus.OK) : new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        if (!ticketService.exists(id)) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        ticket.setId(id);
+        return new ResponseEntity<>(ticketService.put(ticket), HttpStatus.OK);
+
     }
 
     @DeleteMapping(value="/{id}")
     public ResponseEntity<Success> delete(@PathVariable int id){
-        boolean removed = ticketService.delete(id);
-        if(!removed) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        return new ResponseEntity<>(Success.builder().success(true).build(), HttpStatus.OK);
+        if (!ticketService.exists(id)) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        boolean remove = ticketService.delete(id);
+        if(remove) return new ResponseEntity<>(new Success(true), HttpStatus.OK);
+        else return new ResponseEntity<>(new Success(false), HttpStatus.OK);
+
     }
+
 
 }
 

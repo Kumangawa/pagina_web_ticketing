@@ -11,7 +11,7 @@ import java.util.Date;
 @Entity
 public class Ticket {
 
-    @Id
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private String title;
@@ -19,15 +19,14 @@ public class Ticket {
     @Column(columnDefinition ="TEXT")
     private String description;
 
-    private String author;
+    @ManyToOne
+    private User author;
 
+    @Enumerated(EnumType.STRING)
     private Status status;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "username", referencedColumnName = "username")
-    private User user;
 
     @Temporal(TemporalType.TIMESTAMP)
     private final Date creationDate = new Date();
+
 }
 

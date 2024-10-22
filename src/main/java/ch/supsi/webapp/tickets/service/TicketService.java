@@ -24,20 +24,17 @@ public class TicketService {
     @Autowired
     private UserRepository userRepository;
 
-    private Random randomGenerator = new Random();
-
     public List<Ticket> findAll() {
         return ticketRepository.findAll();
     }
 
-    public Optional<Ticket> getOne(@PathVariable int id) {
-        return ticketRepository.findById(id);
+    public Ticket getOne(@PathVariable int id) {
+        return ticketRepository.findById(id).get();
     }
 
     public Ticket create(Ticket ticket) {
         ticket.setStatus(OPEN);
-        User user = new User();
-        user.setUsername("Kumangawa");
+        User user = new User("Kumangawa");
 
         if (userRepository.existsById("Kumangawa")){
             user = userRepository.getReferenceById("Kumangawa");
@@ -46,27 +43,22 @@ public class TicketService {
             user.setLastName("Saporito");
             userRepository.save(user);
         }
-
-
-        ticket.setId(randomGenerator.nextInt(100000)); // voglio sempre un numero random
-        ticket.setUser(user);
+        ticket.setAuthor(user);
         return ticketRepository.save(ticket);
     }
 
-    public Ticket update(int id, Ticket ticket){
-        if (ticketRepository.existsById(id)){
-            Ticket dbTicket = ticketRepository.getReferenceById(id);
-            BeanUtils.copyProperties(ticket, dbTicket, "id");
-            return ticketRepository.save(dbTicket);
-        }
-        return null;
+    public Ticket put(Ticket ticket) {
+        return ticketRepository.save(ticket);
+    }
+
+
+    public boolean exists(int id) {
+        return ticketRepository.existsById(id);
     }
 
     public boolean delete(int id) {
-        if (ticketRepository.existsById(id)){
-            ticketRepository.deleteById(id);
-            return true;
-        }
-        return false;
+        ticketRepository.deleteById(id);
+        return !ticketRepository.existsById(id);
     }
+
 }

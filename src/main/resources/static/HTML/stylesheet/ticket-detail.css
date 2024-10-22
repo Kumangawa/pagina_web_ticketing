@@ -1,0 +1,58 @@
+/* Stylesheet for ticket-detail.html */
+
+/* General reset for margin and padding */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body styles */
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    background-color: #f4f4f4;
+    color: #333;
+    padding: 20px;
+}
+
+/* Main heading */
+h1 {
+    font-size: 2.5rem;
+    color: #0073e6;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Paragraph styles */
+p {
+    font-size: 1.2rem;
+    margin: 10px 0;
+}
+
+/* Strong element (bold text) */
+p strong {
+    color: #333;
+}
+
+/* Link back to the main page */
+a {
+    display: inline-block;
+    margin-top: 20px;
+    text-decoration: none;
+    background-color: #0073e6;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 1.2rem;
+}
+
+a:hover {
+    background-color: #005bb5;
+}
+
+/* Time element */
+time {
+    color: #666;
+    font-style: italic;
+}
