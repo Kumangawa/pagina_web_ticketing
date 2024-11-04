@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pagina principale</title>
-    <link rel="stylesheet" href="stylesheet/index.css">
+    <link rel="stylesheet" href="../CSS/index.css">
 </head>
 <body>
 <header>
@@ -20,18 +20,20 @@
         <li><a href="ticket1Detail.html">Ticket 1</a></li>
         <li><a href="ticket2Detail.html">Ticket 2</a></li>
         <li><a href="ticket3Detail.html">Ticket 3</a></li>
-
     </ul>
 </nav>
 
 <main>
     <section class="content">
         <h2>Ticket più popolare</h2>
-        <div class="ticket">
-            <p><strong>Created:</strong> <time>2009-09-11</time></p>
-            <p><strong>Status:</strong> Open</p>
-            <p><strong>Description:</strong> Non sono mai stato così felice per aver dormito troppo </p>
-        </div>
+
+        <article class="ticket">
+            <header>
+                <p><strong>Created:</strong> <time datetime="2009-09-11">2009-09-11</time></p>
+                <p><strong>Status:</strong> Open</p>
+            </header>
+            <p><strong>Description:</strong> Non sono mai stato così felice per aver dormito troppo</p>
+        </article>
     </section>
 
     <aside class="sidebar">
@@ -41,7 +43,8 @@
 </main>
 
 <footer>
-    <p>&copy; 2024 Copyleft CC-by by Samuele Saporito. All rights reserved.</p>
+    <p>&copy; <time datetime="2024">2024</time>
+        Copyleft CC-by by Samuele Saporito. All rights reserved.</p>
 </footer>
 
 </body>
