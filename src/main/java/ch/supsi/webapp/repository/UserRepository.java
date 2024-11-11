@@ -1,10 +1,9 @@
-package ch.supsi.webapp.tickets.repository;
+package ch.supsi.webapp.repository;
 
-import ch.supsi.webapp.tickets.model.User;
+import ch.supsi.webapp.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, String> {
 }
-

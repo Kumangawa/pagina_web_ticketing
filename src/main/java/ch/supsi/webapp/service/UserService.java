@@ -1,10 +1,10 @@
-package ch.supsi.webapp.tickets.service;
+package ch.supsi.webapp.service;
 
-import ch.supsi.webapp.tickets.model.User;
-import ch.supsi.webapp.tickets.repository.UserRepository;
+import ch.supsi.webapp.repository.UserRepository;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import ch.supsi.webapp.model.User;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
@@ -47,5 +47,3 @@ public class UserService {
         return false;
     }
 }
-
-

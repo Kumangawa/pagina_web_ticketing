@@ -1,12 +1,11 @@
-package ch.supsi.webapp.tickets.model;
+package ch.supsi.webapp.model;
+
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor @NoArgsConstructor @EqualsAndHashCode(of = {"username"}) @ToString
+@Data @AllArgsConstructor @NoArgsConstructor
 @Entity
 public class User {
 
@@ -18,5 +17,5 @@ public class User {
     public User(String username) {
         this.username = username;
     }
-}
 
+}

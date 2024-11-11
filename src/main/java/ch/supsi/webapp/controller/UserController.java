@@ -1,10 +1,8 @@
-package ch.supsi.webapp.tickets.controller;
+package ch.supsi.webapp.controller;
 
-
-import ch.supsi.webapp.tickets.model.Success;
-import ch.supsi.webapp.tickets.model.User;
-import ch.supsi.webapp.tickets.service.UserService;
-
+import ch.supsi.webapp.model.Success;
+import ch.supsi.webapp.model.User;
+import ch.supsi.webapp.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,4 +47,3 @@ public class UserController {
         return new ResponseEntity<>(Success.builder().success(true).build(), HttpStatus.OK);
     }
 }
-
