@@ -23,7 +23,7 @@ public class TicketController {
 
     @GetMapping("")
     public List<TicketDTO> list(){
-        return service.getAll().stream().map(ticket -> TicketDTO.ticket2DTO(ticket)).collect(Collectors.toList());
+        return service.getAll().stream().map(TicketDTO::ticket2DTO).collect(Collectors.toList());
     }
 
     @GetMapping(value="/{id}")
@@ -54,6 +54,5 @@ public class TicketController {
         if(remove) return new ResponseEntity<>(new Success(true), HttpStatus.OK);
         else return new ResponseEntity<>(new Success(false), HttpStatus.OK);
     }
-
-
 }
+

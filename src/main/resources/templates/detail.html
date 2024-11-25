@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{master :: layout(~{::title},_,~{::main/content()})}">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{master :: layout(~{::title},_,~{::main/content()})}">
 <head>
     <title>SUPSI tickets - Dettaglio ticket</title>
 </head>
@@ -11,9 +14,11 @@
     <div>
         <section class="row" th:fragment="">
             <article class="col-md-12">
-                <a class="btn btn-sm btn-outline-secondary" th:href="@{'/ticket/'+${ticket.id}+'/edit'}"><span class="bi bi-pencil"></span> Edit</a>
-                <a class="btn btn-sm btn-outline-danger" th:href="@{'/ticket/'+${ticket.id}+'/delete'}"><span class="bi bi-trash"></span> Delete</a>
-                <hr>
+                <div sec:authorize="hasRole('ADMIN')">
+                    <a class="btn btn-sm btn-outline-secondary" sec:authorize-url="/ticket/*/edit" th:href="@{'/ticket/'+${ticket.id}+'/edit'}"><span class="bi bi-pencil"></span> Edit</a>
+                    <a class="btn btn-sm btn-outline-danger" sec:authorize-url="/ticket/*/delete" th:href="@{'/ticket/'+${ticket.id}+'/delete'}"><span class="bi bi-trash"></span> Delete</a>
+                    <hr>
+                </div>
                 <h4 class="pt-3">Details</h4>
                 <hr>
                 <div class="row">
@@ -47,3 +52,4 @@
 </main>
 </body>
 </html>
+

@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, metas, content)">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, metas, content)">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -9,12 +12,12 @@
     <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/dashboard.css}" rel="stylesheet">
     <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-
     <th:block th:replace="${metas}" />
     <title th:replace="${title}">SUPSI - Tickets</title>
 
 </head>
 <body>
+
 
 <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
     <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" th:href="@{/}">SUPSI TICKETS</a>
@@ -22,6 +25,16 @@
         <span class="navbar-toggler-icon"></span>
     </button>
     <input class="form-control form-control-dark w-100 rounded-0 border-0" type="text" placeholder="Search" aria-label="Search">
+    <div class="navbar-nav" sec:authorize="isAuthenticated()">
+        <div class="nav-item text-nowrap">
+            <a class="nav-link px-3" th:href="@{/logout}">Sign out</a>
+        </div>
+    </div>
+    <div class="navbar-nav" sec:authorize="!isAuthenticated()">
+        <div class="nav-item text-nowrap">
+            <a class="nav-link px-3" th:href="@{/login}">Sign in</a>
+        </div>
+    </div>
 </header>
 
 <div class="container-fluid">

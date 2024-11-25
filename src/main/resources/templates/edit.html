@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -42,14 +43,6 @@
                 <div class="col-sm-10">
                     <select id="type" class="form-select" th:field="*{type}">
                         <option th:each="type : ${T(ch.supsi.webapp.model.Type).values}" th:value="${type}" th:text="${type}">Bug</option>
-                    </select>
-                </div>
-            </div>
-            <div class="mb-3 row">
-                <label for="author" class="col-sm-2 col-form-label">Owner</label>
-                <div class="col-sm-10">
-                    <select id="author" class="form-select" th:field="*{author}">
-                        <option th:each="aut : ${users}" th:value="${aut.username}" th:text="${aut.username}">Guest</option>
                     </select>
                 </div>
             </div>

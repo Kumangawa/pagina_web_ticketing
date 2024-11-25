@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -35,7 +38,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="btn-group">
                             <a class="btn btn-sm btn-outline-secondary" th:href="@{'/ticket/'+${ticket.id}}">View</a>
-                            <a class="btn btn-sm btn-outline-secondary" th:href="@{'/ticket/'+${ticket.id}+'/edit'}">Edit</a>
+                            <a class="btn btn-sm btn-outline-secondary" sec:authorize-url="/ticket/*/edit" th:href="@{'/ticket/'+${ticket.id}+'/edit'}">Edit</a>
                         </div>
                     </div>
                 </div>

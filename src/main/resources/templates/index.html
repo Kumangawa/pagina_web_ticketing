@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -43,7 +45,7 @@
                 <td th:text="${#dates.format(ticket.date, 'dd.MM.yyyy HH:mm')}">01/10/2022 17:23</td>
                 <td>
                     <a th:href="@{'/ticket/'+${ticket.id}}">view</a>
-                    <a th:href="@{'/ticket/'+${ticket.id}+'/edit'}">edit</a>
+                    <a sec:authorize-url="/ticket/*/edit" th:href="@{'/ticket/'+${ticket.id}+'/edit'}">edit</a>
                 </td>
             </tr>
             </tbody>
@@ -53,3 +55,4 @@
 </main>
 </body>
 </html>
+

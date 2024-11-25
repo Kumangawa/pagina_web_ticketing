@@ -5,6 +5,10 @@ import ch.supsi.webapp.model.Ticket;
 import ch.supsi.webapp.service.TicketService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +32,7 @@ public class MainController {
     }
 
     @GetMapping("/")
-    public String index(Model model){
+    public String index(Model model) {
         model.addAttribute("tickets", ticketService.getAll());
         return "index-card";
     }
@@ -40,7 +44,7 @@ public class MainController {
     }
 
     @GetMapping("/ticket/{id}")
-    public String detail(@PathVariable int id, Model model){
+    public String detail(@PathVariable int id, Model model) {
         checkTicketExists(id);
         model.addAttribute("ticket", ticketService.get(id));
         return "detail";
@@ -50,12 +54,13 @@ public class MainController {
     public String newPost(Model model){
         model.addAttribute("ticket", new Ticket());
         model.addAttribute("isNew", true);
-        model.addAttribute("users", ticketService.getUsers());
         return "edit";
     }
 
     @PostMapping("/ticket/new")
     public String post(Ticket ticket, @RequestParam("file") MultipartFile file) throws IOException {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        ticket.setAuthor(ticketService.findUserByUsername(user.getUsername()));
         setAttachment(ticket, file);
         ticket = ticketService.post(ticket);
         return "redirect:/ticket/"+ticket.getId();
@@ -79,19 +84,18 @@ public class MainController {
         Ticket ticket = ticketService.get(id);
         model.addAttribute("ticket", ticket);
         model.addAttribute("isNew", false);
-        model.addAttribute("users", ticketService.getUsers());
         return "edit";
     }
 
     @PostMapping("/ticket/{id}/edit")
-    public String put(@PathVariable int id, Ticket updatedTicket) throws IOException {
+    public String put(@PathVariable int id, Ticket updatedTicket,  @RequestParam("file") MultipartFile file) throws IOException {
         Ticket ticket = ticketService.get(id);
         ticket.setType(updatedTicket.getType());
         ticket.setAuthor(updatedTicket.getAuthor());
         ticket.setTitle(updatedTicket.getTitle());
-        ticket.setType(updatedTicket.getType());
         ticket.setStatus(updatedTicket.getStatus());
         ticket.setDescription(updatedTicket.getDescription());
+        setAttachment(ticket, file);
         ticketService.put(ticket);
         return "redirect:/ticket/{id}";
     }
@@ -102,8 +106,34 @@ public class MainController {
         return "redirect:/";
     }
 
+    @GetMapping(value = "/ticket/{id}/attachment")
+    @ResponseBody
+    public ResponseEntity<byte[]> getAttachmentBytes(@PathVariable int id) {
+        Attachment attachment = ticketService.get(id).getAttachment();
+        return ResponseEntity.ok()
+                .contentType(MediaType.valueOf(attachment.getContentType()))
+                .body(attachment.getBytes());
+    }
+
+    @GetMapping("/login")
+    public String login(){
+        return "login";
+    }
+
+    @GetMapping(value = "/register")
+    public String register(){
+        return "register";
+    }
+
+    @PostMapping(value = "/register")
+    public String register(ch.supsi.webapp.model.User user){
+        ticketService.postUser(user);
+        return "redirect:/login";
+    }
+
     private void checkTicketExists(int id){
         if (!ticketService.exists(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found");
     }
 
 }
+

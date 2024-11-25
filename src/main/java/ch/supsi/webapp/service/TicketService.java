@@ -1,12 +1,12 @@
 package ch.supsi.webapp.service;
 
-import ch.supsi.webapp.model.Ticket;
-import ch.supsi.webapp.model.Status;
-import ch.supsi.webapp.model.Type;
-import ch.supsi.webapp.model.User;
+import ch.supsi.webapp.model.*;
+import ch.supsi.webapp.repository.RoleRepository;
 import ch.supsi.webapp.repository.TicketRepository;
 import ch.supsi.webapp.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -17,22 +17,35 @@ public class TicketService {
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private PasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public TicketService(TicketRepository ticketRepository, UserRepository userRepository) {
+    public TicketService(TicketRepository ticketRepository, UserRepository userRepository, RoleRepository roleRepository) {
         this.ticketRepository = ticketRepository;
         this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
     }
 
     @PostConstruct
     public void init() {
-        if(userRepository.findAll().size() == 0) {
-            User admin = new User("admin");
-            userRepository.save(admin);
+        if(roleRepository.findAll().size() == 0) {
+            Role roleAdmin = new Role("ROLE_ADMIN");
+            Role roleUser = new Role("ROLE_USER");
+            roleRepository.save(roleAdmin);
+            roleRepository.save(roleUser);
         }
 
-        if(ticketRepository.findAll().size() == 0) {
+        if(userRepository.findAll().isEmpty()) {
+            User admin = new User("admin", encoder.encode("admin"), "Amministratore", "Unico", roleRepository.getReferenceById("ROLE_ADMIN"));
+            userRepository.save(admin);
+
+            User user = new User("user", encoder.encode("user"), "Utilizzatore", "Unico", roleRepository.getReferenceById("ROLE_USER"));
+            userRepository.save(user);
+        }
+
+        if(ticketRepository.findAll().isEmpty()) {
             Ticket ticket = new Ticket();
-            ticket.setAuthor(userRepository.findById("admin").get());
+            ticket.setAuthor(userRepository.getReferenceById("admin"));
             ticket.setStatus(Status.OPEN);
             ticket.setTitle("Login non funziona");
             ticket.setDescription("Da ieri sera non riesco più a loggarmi");
@@ -40,7 +53,7 @@ public class TicketService {
             ticket.setDate(new Date());
             post(ticket);
             ticket = new Ticket();
-            ticket.setAuthor(userRepository.findById("admin").get());
+            ticket.setAuthor(userRepository.getReferenceById("admin"));
             ticket.setStatus(Status.OPEN);
             ticket.setTitle("Schermata bianca");
             ticket.setDescription("Quando apro l'applicativo ho una schermata bianca");
@@ -74,17 +87,17 @@ public class TicketService {
 
     public boolean delete(int id){
         ticketRepository.deleteById(id);
-        if(ticketRepository.existsById(id)){
-            return false;
-        }
-        return true;
+        return !ticketRepository.existsById(id);
     }
 
-    public List<Ticket> findLast5ByStatus(Status ticketStatus){
-        return ticketRepository.findTop5ByStatusOrderByDateDesc(ticketStatus);
+    public User findUserByUsername(String username) {
+        return userRepository.findUserByUsername(username);
     }
 
-    public List<User> getUsers() {
-        return userRepository.findAll();
+    public void postUser(User user) {
+        user.setPassword(encoder.encode(user.getPassword()));
+        user.setRole(roleRepository.findById("ROLE_USER").get());
+        userRepository.save(user);
     }
 }
+
