@@ -48,13 +48,13 @@
             </div>
             <div style="text-align:right" id="register_submit_container">
                 <a th:href="@{/}" class="btn" id="cancel_button">Cancel</a>
-                <input class="btn btn-primary" type="submit" value="Registrati" id="register_submit">
+                <!-- Il bottone "Registrati" sarà aggiunto dinamicamente tramite JavaScript -->
             </div>
         </form>
         <hr>
         <p>Already registered? <a th:href="@{/login}">Sing in</a></p>
     </form>
-    <script type="text/javascript" th:src="@{/js/formValidator.js}"></script>
+    <script th:src="@{/js/formValidator.js}"></script>
 </main>
 </body>
 </html>

@@ -34,6 +34,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/ticket/**").permitAll()
                         .requestMatchers("/tickets/**").permitAll()
                         .requestMatchers("/css/**").permitAll()
+                        .requestMatchers("/js/**").permitAll()
                         .requestMatchers("/webjars/**").permitAll()
                         .requestMatchers("/fonts/**").permitAll()
                         .anyRequest().authenticated()
