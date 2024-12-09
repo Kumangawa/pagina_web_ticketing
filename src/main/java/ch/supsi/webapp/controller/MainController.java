@@ -1,5 +1,6 @@
 package ch.supsi.webapp.controller;
 
+import ch.supsi.webapp.dto.TicketDTO;
 import ch.supsi.webapp.model.Attachment;
 import ch.supsi.webapp.model.Ticket;
 import ch.supsi.webapp.service.TicketService;
@@ -16,6 +17,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 public class MainController {
@@ -130,6 +133,14 @@ public class MainController {
         ticketService.postUser(user);
         return "redirect:/login";
     }
+
+    @GetMapping("/ticket/search")
+    @ResponseBody
+    public List<TicketDTO> search(@RequestParam("q") String search, Model model){
+        return ticketService.list(search).stream().map(TicketDTO::ticket2DTO).collect(Collectors.toList());
+
+    }
+
 
     private void checkTicketExists(int id){
         if (!ticketService.exists(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found");

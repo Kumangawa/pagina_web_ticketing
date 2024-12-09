@@ -99,5 +99,10 @@ public class TicketService {
         user.setRole(roleRepository.findById("ROLE_USER").get());
         userRepository.save(user);
     }
+
+    public List<Ticket> list(String search) {
+        return ticketRepository.findTop5ByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrderByDateDesc(search, search);
+    }
+
 }
 

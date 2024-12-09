@@ -1,5 +1,5 @@
 package ch.supsi.webapp.model;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import jakarta.persistence.*;
@@ -28,6 +28,7 @@ public class Ticket {
     private Type type;
 
     @Embedded
+    @JsonIgnore
     Attachment attachment;
 
 }
