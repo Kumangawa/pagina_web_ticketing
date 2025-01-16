@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="author" content="Samuele Saporito">
+    <meta name="description" content="Home milestones - New milestone">
+    <title>SUPSI milestones - New milestone</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <nav class="h2">
+            <span class="notactive"><a th:href="@{/milestone}">Milestone</a> /</span> <span th:text="${isNew} ? 'New milestone':${milestone.title}">title</span>
+        </nav>
+        <hr>
+    </div>
+    <div class="row">
+        <form method="post" th:object="${milestone}" role="form" enctype="multipart/form-data">
+
+            <div class="mb-3 row">
+                <label for="title" class="col-sm-2 col-form-label">Title</label>
+                <div class="col-sm-10">
+                    <input type="text" id="title" class="form-control" placeholder="title" th:field="*{title}" autofocus>
+                </div>
+            </div>
+            <div class="mb-3 row">
+                <label for="description" class="col-sm-2 col-form-label">Description</label>
+                <div class="col-sm-10">
+                    <textarea id="description" placeholder="description" name="text" th:field="*{description}" class="form-control" rows="7"></textarea>
+                </div>
+            </div>
+            <div class="mb-3 row">
+                <label for="due_date" class="col-sm-2 col-form-label">Due Date</label>
+                <div class="col-sm-10">
+                    <input id="due_date" type="date" class="form-control"
+                           th:field="*{due_date}"
+                           th:value="${#dates.format(due_date, 'yyyy-MM-dd')}" />
+                </div>
+            </div>
+
+            <hr>
+            <input class="btn btn-primary offset-sm-2" type="submit" th:value="${isNew} ? 'Create milestone':'Update milestone'">
+            <a th:href="@{/milestone}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>

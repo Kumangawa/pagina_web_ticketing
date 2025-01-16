@@ -51,10 +51,18 @@
                             <span class="bi bi-plus-square"></span>
                             New ticket
                         </a>
+                        <a class="nav-link" th:classappend="${servletPath == '/' || #servletPath == '/home-milestone' ? 'active':''}" th:href="@{/milestone}">
+                            <span class="bi bi-ticket"></span>
+                            Milestones
+                        </a>
+                        <a class="nav-link" th:classappend="${servletPath == '/milestone/new' ? 'active':''}" th:href="@{/milestone/new}">
+                            <span class="bi bi-plus-square"></span>
+                            New milestones
+                        </a>
                     </li>
                 </ul>
             </div>
-            <footer class="footer">SUPSI 2024</footer>
+            <footer class="footer">SUPSI 2025</footer>
         </nav>
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" id="content_container">
             <th:block th:insert="${content}"></th:block>

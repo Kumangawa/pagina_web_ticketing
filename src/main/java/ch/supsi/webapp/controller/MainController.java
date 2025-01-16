@@ -2,7 +2,9 @@ package ch.supsi.webapp.controller;
 
 import ch.supsi.webapp.dto.TicketDTO;
 import ch.supsi.webapp.model.Attachment;
+import ch.supsi.webapp.model.Milestone;
 import ch.supsi.webapp.model.Ticket;
+import ch.supsi.webapp.service.MilestoneService;
 import ch.supsi.webapp.service.TicketService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -24,9 +26,11 @@ import java.util.stream.Collectors;
 public class MainController {
 
     private TicketService ticketService;
+    private MilestoneService milestoneService;
 
-    public MainController(TicketService service) {
+    public MainController(TicketService service, MilestoneService milestoneService) {
         this.ticketService = service;
+        this.milestoneService = milestoneService;
     }
 
     @ModelAttribute("servletPath")
@@ -46,11 +50,29 @@ public class MainController {
         return "index";
     }
 
+    @GetMapping("/milestone")
+    public String indexMilestone(Model model) {
+        model.addAttribute("milestones", milestoneService.getAll());
+        return "index-milestone-card";
+    }
+    @GetMapping("/home-milestone")
+    public String gridMilestone(Model model){
+        model.addAttribute("milestones", milestoneService.getAll());
+        return "index-milestone";
+    }
+
     @GetMapping("/ticket/{id}")
     public String detail(@PathVariable int id, Model model) {
         checkTicketExists(id);
         model.addAttribute("ticket", ticketService.get(id));
         return "detail";
+    }
+
+    @GetMapping("/milestone/{id}")
+    public String detailMilestone(@PathVariable int id, Model model) {
+        checkTicketExists(id);
+        model.addAttribute("milestone", milestoneService.get(id));
+        return "detail-milestone";
     }
 
     @GetMapping("/ticket/new")
@@ -60,6 +82,13 @@ public class MainController {
         return "edit";
     }
 
+    @GetMapping("/milestone/new")
+    public String newMilestone(Model model){
+        model.addAttribute("milestone", new Milestone());
+        model.addAttribute("isNew", true);
+        return "edit-milestone";
+    }
+
     @PostMapping("/ticket/new")
     public String post(Ticket ticket, @RequestParam("file") MultipartFile file) throws IOException {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -67,6 +96,14 @@ public class MainController {
         setAttachment(ticket, file);
         ticket = ticketService.post(ticket);
         return "redirect:/ticket/"+ticket.getId();
+    }
+
+    @PostMapping("/milestone/new")
+    public String post(Milestone milestone){
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        milestone.setAuthor(milestoneService.findUserByUsername(user.getUsername()));
+        milestone = milestoneService.post(milestone);
+        return "redirect:/milestone/"+milestone.getId();
     }
 
     private static void setAttachment(Ticket ticket, MultipartFile attachment) throws IOException {
@@ -146,5 +183,15 @@ public class MainController {
         if (!ticketService.exists(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found");
     }
 
+    @PostMapping("/milestone/{id}/complete")
+    public ResponseEntity<?> completeMilestone(@PathVariable int id) {
+        Milestone milestone = milestoneService.get(id);
+        if (milestone.getStatus().equals(true)) {
+            return ResponseEntity.badRequest().body("Milestone already completed.");
+        }
+        milestone.setStatus(true);
+        milestoneService.post(milestone);
+        return ResponseEntity.ok().build();
+    }
 }
 

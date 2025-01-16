@@ -3,7 +3,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 @Getter @Setter @AllArgsConstructor @NoArgsConstructor @EqualsAndHashCode(of = {"id"}) @ToString
 @Entity
@@ -26,6 +29,9 @@ public class Ticket {
 
     @Enumerated(EnumType.STRING)
     private Type type;
+
+    @OneToMany
+    private List<Tag> tag = new ArrayList<>();
 
     @Embedded
     @JsonIgnore
