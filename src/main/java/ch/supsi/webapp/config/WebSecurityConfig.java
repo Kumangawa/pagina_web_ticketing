@@ -31,6 +31,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/ticket/search").permitAll()
                         .requestMatchers("/ticket/new").authenticated()
                         .requestMatchers("/ticket/*/edit").hasRole("ADMIN")
+                        .requestMatchers("/ticket/*/fast-edit").hasRole("ADMIN")
                         .requestMatchers("/ticket/*/delete").hasRole("ADMIN")
                         .requestMatchers("/ticket/**").permitAll()
                         .requestMatchers("/tickets/**").permitAll()
@@ -48,4 +49,3 @@ public class WebSecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
-

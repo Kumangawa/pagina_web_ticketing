@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{master :: layout(~{::title},_,~{::main/content()})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{master :: layout(~{::title},_,~{::main/content()})}">
 <head>
     <title>SUPSI tickets - Dettaglio ticket</title>
+    <style>
+        .comment {
+            margin-left: 20px; /* Imposta il margine base per i commenti */
+        }
+    </style>
 </head>
 <body>
 <main>
@@ -46,10 +48,21 @@
                 <p th:if="${ticket.attachment != null}">
                     <a th:href="@{'/ticket/'+${ticket.id}+'/attachment'}" target="_blank" th:text="${ticket.attachment.name}"></a> (<span th:text="${ticket.attachment.contentType}"></span>) <span th:text="${ticket.attachment.readeableSize}"></span>
                 </p>
+                <h4 class="pt-3">Comments</h4>
+                <hr>
+                <div sec:authorize="isAuthenticated()" style="margin-bottom: 30px">
+                    <a class="btn btn-sm btn-outline-secondary"  th:href="@{'/ticket/'+${ticket.id}+'/newComment'}"><span class="bi bi-cloud"></span> New Comment</a>
+                </div>
+                <div class="col-4 col-md-4">
+                    <div class="list-group">
+                        <div th:each="comment : ${ticket.comments}">
+                            <div th:replace="~{fragments/comments.html :: displayComment(${comment}, 0)}"></div>
+                        </div>
+                    </div>
+                </div>
             </article>
         </section>
     </div>
 </main>
 </body>
 </html>
-

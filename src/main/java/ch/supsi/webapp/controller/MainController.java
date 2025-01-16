@@ -2,8 +2,10 @@ package ch.supsi.webapp.controller;
 
 import ch.supsi.webapp.dto.TicketDTO;
 import ch.supsi.webapp.model.Attachment;
+import ch.supsi.webapp.model.Comment;
 import ch.supsi.webapp.model.Ticket;
 import ch.supsi.webapp.service.TicketService;
+import ch.supsi.webapp.service.CommentService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,16 +19,21 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Controller
 public class MainController {
 
     private TicketService ticketService;
+    private CommentService commentService;
 
-    public MainController(TicketService service) {
+    public MainController(TicketService service, CommentService commentService) {
         this.ticketService = service;
+        this.commentService = commentService;
     }
 
     @ModelAttribute("servletPath")
@@ -138,8 +145,64 @@ public class MainController {
     @ResponseBody
     public List<TicketDTO> search(@RequestParam("q") String search, Model model){
         return ticketService.list(search).stream().map(TicketDTO::ticket2DTO).collect(Collectors.toList());
-
     }
+
+    @GetMapping(value="/ticket/{id}/newComment")
+    public String newComment(@PathVariable int id, Model model){
+        checkTicketExists(id);
+        model.addAttribute("ticketId", ticketService.get(id).getId());
+        model.addAttribute("ticketTitle", ticketService.get(id).getTitle());
+        return "new-comment";
+    }
+
+    @PostMapping(value="/ticket/{id}/newComment")
+    public String addNewComment(@PathVariable int id, Comment comment){
+        checkTicketExists(id);
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Comment newComment = new Comment();
+        newComment.setText(comment.getText());
+        newComment.setAuthor(ticketService.findUserByUsername(user.getUsername()));
+        newComment.setCreation_date(new Date());
+        newComment.setReplies(new ArrayList<>());
+        Ticket ticket = this.ticketService.get(id);
+        this.ticketService.addNewComment(ticket,newComment);
+        return "redirect:/ticket/{id}";
+    }
+
+    @GetMapping(value="/ticket/{id}/replyComment/{commentId}")
+    public String newReplyComment(@PathVariable int id, @PathVariable int commentId, Model model){
+        checkTicketExists(id);
+        Optional<Comment> comment = this.commentService.getById(commentId);
+        if(comment.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found");
+        model.addAttribute("ticketId", ticketService.get(id).getId());
+        model.addAttribute("ticketTitle", ticketService.get(id).getTitle());
+        Comment commentToReply = comment.get();
+        model.addAttribute("comment",commentToReply);
+        return "reply-comment";
+    }
+
+    @PostMapping(value="/ticket/{id}/replyComment/{commentId}")
+    public String replyComment(@PathVariable int id,@PathVariable int commentId, Comment reply){
+        Optional<Comment> comment = this.commentService.getById(commentId);
+        if(comment.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found");
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Comment newReply = new Comment();
+        newReply.setText(reply.getText());
+        newReply.setAuthor(ticketService.findUserByUsername(user.getUsername()));
+        newReply.setCreation_date(new Date());
+        newReply.setReplies(new ArrayList<>());
+        this.commentService.replyToComment(comment.get(),newReply);
+        return "redirect:/ticket/{id}";
+    }
+
+    @GetMapping(value="/ticket/{id}/fast-edit")
+    public String fastEdit(@PathVariable int id, Model model){
+        checkTicketExists(id);
+        model.addAttribute("ticket", ticketService.get(id));
+        return "fast-edit";
+    }
+
 
 
     private void checkTicketExists(int id){

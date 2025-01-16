@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+<div th:id="'parent_'+${comment.id}" th:fragment="displayComment(comment, level)">
+    <div class="list-group-item list-group-item-action" th:style="${'margin-left: ' + (level * 30) + 'px'}" aria-current="true">
+        <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1" th:text="${comment.author.username}">author</h5>
+            <small th:text="${comment.creation_date}"></small>
+        </div>
+        <p class="mb-1" th:text="${comment.text}"></p>
+        <a th:href="@{'/ticket/'+ ${ticket.id} + '/replyComment/' +${comment.getId()}}" class="btn btn-secondary">Reply</a>
+        <a th:if="${#authentication.principal.username eq comment.author.username}" th:onclick="deleteComment([[${ticket.id}]],[[${comment.id}]])" class="btn btn-secondary">Delete</a>
+    </div>
+
+    <div th:id="'replies_'+${comment.id}" th:if="${comment.replies != null}">
+        <div th:each="reply : ${comment.replies}">
+            <div th:replace="~{fragments/comments :: displayComment(${reply}, ${level + 1})}"></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

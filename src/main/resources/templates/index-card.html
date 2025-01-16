@@ -1,8 +1,5 @@
 <!doctype html>
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"  th:replace="~{master :: layout(_,~{::meta},~{::main/content()})}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -39,13 +36,14 @@
                         <div class="btn-group">
                             <a class="btn btn-sm btn-outline-secondary" th:href="@{'/ticket/'+${ticket.id}}">View</a>
                             <a class="btn btn-sm btn-outline-secondary" sec:authorize-url="/ticket/*/edit" th:href="@{'/ticket/'+${ticket.id}+'/edit'}">Edit</a>
+                            <a class="btn btn-sm btn-outline-secondary" sec:authorize-url="/ticket/*/fast-edit" th:href="@{'/ticket/'+${ticket.id}+'/fast-edit'}">Fast Edit</a>
                         </div>
                     </div>
                 </div>
             </div>
         </article>
     </div>
-    <article class="col-md-12" th:if="${#lists.isEmpty(tickets)}" style="height:100px">There's no ticket.</article>
+    <article class="col-md-12" th:if="${#lists.isEmpty(tickets)}" style="height:100px">There's no ticket. Yippee!</article>
 </main>
 </body>
 </html>

@@ -1,4 +1,5 @@
 package ch.supsi.webapp.config;
+
 import ch.supsi.webapp.model.User;
 import ch.supsi.webapp.service.TicketService;
 import org.springframework.security.core.GrantedAuthority;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Service
 public class CustomUserDetailService implements UserDetailsService {
+
     private TicketService ticketService;
 
     public CustomUserDetailService(TicketService ticketService){
@@ -22,7 +24,7 @@ public class CustomUserDetailService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        ch.supsi.webapp.model.User user = ticketService.findUserByUsername(username);
+        User user = ticketService.findUserByUsername(username);
         if (user == null) {
             throw new UsernameNotFoundException("User not found");
         }

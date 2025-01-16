@@ -1,6 +1,7 @@
 package ch.supsi.webapp.service;
 
 import ch.supsi.webapp.model.*;
+import ch.supsi.webapp.repository.CommentRepository;
 import ch.supsi.webapp.repository.RoleRepository;
 import ch.supsi.webapp.repository.TicketRepository;
 import ch.supsi.webapp.repository.UserRepository;
@@ -9,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.lang.reflect.Field;
 import java.util.Date;
 import java.util.List;
 
@@ -18,12 +20,14 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final CommentRepository commentRepository;
     private PasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public TicketService(TicketRepository ticketRepository, UserRepository userRepository, RoleRepository roleRepository) {
+    public TicketService(TicketRepository ticketRepository, UserRepository userRepository, RoleRepository roleRepository, CommentRepository commentRepository) {
         this.ticketRepository = ticketRepository;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
+        this.commentRepository = commentRepository;
     }
 
     @PostConstruct
@@ -38,9 +42,6 @@ public class TicketService {
         if(userRepository.findAll().isEmpty()) {
             User admin = new User("admin", encoder.encode("admin"), "Amministratore", "Unico", roleRepository.getReferenceById("ROLE_ADMIN"));
             userRepository.save(admin);
-
-            User user = new User("user", encoder.encode("user"), "Utilizzatore", "Unico", roleRepository.getReferenceById("ROLE_USER"));
-            userRepository.save(user);
         }
 
         if(ticketRepository.findAll().isEmpty()) {
@@ -100,9 +101,28 @@ public class TicketService {
         userRepository.save(user);
     }
 
+    public void addNewComment(Ticket ticket, Comment newComment){
+        Comment addedComment = this.commentRepository.save(newComment);
+        ticket.getComments().add(addedComment);
+        this.ticketRepository.save(ticket);
+    }
+
+    public void removeComment(Ticket ticket,Comment comment){
+        ticket.getComments().remove(comment);
+        this.ticketRepository.save(ticket);
+    }
+
     public List<Ticket> list(String search) {
         return ticketRepository.findTop5ByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrderByDateDesc(search, search);
     }
+
+    public void updateFieldValue(Ticket ticket, String fieldName,String fieldValue) throws NoSuchFieldException, IllegalAccessException {
+        Field field = Ticket.class.getDeclaredField(fieldName);
+        field.setAccessible(true);
+        field.set(ticket, fieldValue);
+        this.ticketRepository.save(ticket);
+    }
+
 
 }
 
